@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Akshat Shah — Web Developer & Designer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #080808;
+            --white: #F2F0EB;
+            --accent: #6721FF;
+            --accent-dim: rgba(103, 33, 255, 0.15);
+            --gray: #888;
+            --border: rgba(242, 240, 235, 0.1);
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { scroll-behavior: smooth; }
+        body {
+            background-color: var(--black);
+            color: var(--white);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 300;
+            overflow-x: hidden;
+        }
+
+        /* ── CURSOR (desktop only) ── */
+        .cursor {
+            width: 8px; height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.1s ease;
+            opacity: 0;
+        }
+        .cursor-ring {
+            width: 32px; height: 32px;
+            border: 1px solid rgba(103, 33, 255, 0.5);
+            border-radius: 50%;
+            position: fixed;
+            pointer-events: none;
+            z-index: 9998;
+            transition: transform 0.35s ease, width 0.3s ease, height 0.3s ease;
+            opacity: 0;
+        }
+        @media (pointer: fine) {
+            body { cursor: none; }
+            .cursor, .cursor-ring { opacity: 1; }
+        }
+
+        /* ── NOISE OVERLAY ── */
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 9990; opacity: 0.4;
+        }
+
+        /* ══════════════════════════════
+           NAV
+        ══════════════════════════════ */
+        nav {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 22px 60px;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.4s, background 0.4s;
+        }
+        nav.scrolled {
+            border-color: var(--border);
+            background: rgba(8,8,8,0.95);
+            backdrop-filter: blur(12px);
+        }
+        .nav-logo {
+            font-family: 'Bebas Neue', sans-serif; font-size: 22px;
+            letter-spacing: 3px; color: var(--white); text-decoration: none;
+            position: relative; z-index: 1100;
+        }
+        .nav-logo span { color: var(--accent); }
+
+        /* Hamburger */
+        .hamburger {
+            display: none; flex-direction: column; gap: 5px;
+            cursor: pointer; padding: 4px; background: none; border: none;
+            z-index: 1100; position: relative;
+        }
+        .hamburger span {
+            display: block; width: 24px; height: 2px; background: var(--white);
+            transition: transform 0.3s ease, opacity 0.3s ease; transform-origin: center;
+        }
+        .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+        .hamburger.open span:nth-child(2) { opacity: 0; }
+        .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+        /* Desktop nav links */
+        .nav-links { display: flex; gap: 36px; align-items: center; }
+        .nav-links a {
+            font-size: 11px; letter-spacing: 2.5px; text-transform: uppercase;
+            color: var(--gray); text-decoration: none; transition: color 0.3s; position: relative;
+        }
+        .nav-links a::after {
+            content: ''; position: absolute; bottom: -3px; left: 0;
+            width: 0; height: 1px; background: var(--accent); transition: width 0.3s ease;
+        }
+        .nav-links a:hover { color: var(--white); }
+        .nav-links a:hover::after { width: 100%; }
+
+        /* ══════════════════════════════
+           HERO
+        ══════════════════════════════ */
+        #home {
+            min-height: 100vh; display: flex; flex-direction: column;
+            justify-content: flex-end; padding: 120px 60px 80px;
+            position: relative; overflow: hidden;
+        }
+        .hero-bg {
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse 60% 50% at 70% 50%, rgba(103,33,255,0.12) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-line {
+            position: absolute; top: 0; right: 200px;
+            width: 1px; height: 100%; background: var(--border);
+        }
+        .hero-tag {
+            font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 30px; opacity: 0;
+            animation: fadeUp 0.8s 0.2s forwards;
+        }
+        .hero-heading {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(62px, 12vw, 160px);
+            line-height: 0.9; letter-spacing: -1px; margin-bottom: 50px;
+            opacity: 0; animation: fadeUp 0.8s 0.4s forwards;
+        }
+        .hero-heading em { font-style: normal; color: var(--accent); }
+        .hero-bottom {
+            display: flex; justify-content: space-between; align-items: flex-end;
+            gap: 24px;
+            opacity: 0; animation: fadeUp 0.8s 0.6s forwards;
+        }
+        .hero-desc { font-size: 15px; line-height: 1.8; color: var(--gray); max-width: 380px; }
+        .hero-scroll {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+            color: var(--gray); flex-shrink: 0; white-space: nowrap;
+        }
+        .scroll-line { width: 60px; height: 1px; background: var(--accent); animation: scrollPulse 2s infinite; }
+        @keyframes scrollPulse {
+            0%, 100% { transform: scaleX(1); opacity: 1; }
+            50% { transform: scaleX(0.5); opacity: 0.4; }
+        }
+
+        /* Ticker */
+        .hero-ticker {
+            overflow: hidden; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+            padding: 14px 0; position: relative; z-index: 1; margin-top: 60px;
+            opacity: 0; animation: fadeUp 0.9s 0.7s forwards;
+        }
+        .ticker-track { display: flex; animation: ticker 28s linear infinite; white-space: nowrap; width: max-content; }
+        .ticker-item { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 4px; color: var(--gray); padding: 0 40px; }
+        .ticker-item span { color: var(--accent); margin-right: 40px; }
+        @keyframes ticker { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+        /* ══════════════════════════════
+           SECTIONS (shared)
+        ══════════════════════════════ */
+        section { padding: 120px 60px; border-top: 1px solid var(--border); }
+        .section-label {
+            font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+            color: var(--accent); margin-bottom: 60px;
+            display: flex; align-items: center; gap: 16px;
+        }
+        .section-label::after { content: ''; flex: 1; max-width: 60px; height: 1px; background: var(--accent); }
+
+        /* ══════════════════════════════
+           ABOUT
+        ══════════════════════════════ */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+        .about-heading {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(40px, 5.5vw, 80px);
+            line-height: 1; letter-spacing: 1px;
+        }
+        .about-heading em { font-style: normal; color: var(--accent); }
+        .about-text { font-size: 16px; line-height: 1.9; color: rgba(242,240,235,0.7); margin-bottom: 24px; }
+        .about-text strong { color: var(--white); font-weight: 500; }
+        .startup-badge {
+            display: inline-flex; align-items: center; gap: 10px;
+            border: 1px solid var(--border); padding: 12px 20px; border-radius: 10px;
+            font-size: 13px; letter-spacing: 1px; color: var(--gray); margin-top: 10px;
+            transition: border-color 0.3s, color 0.3s;
+        }
+        .startup-badge:hover { border-color: var(--accent); color: var(--white); }
+        .startup-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 2s infinite; flex-shrink: 0; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+        .resume-btn {
+            display: inline-flex; align-items: center; gap: 10px;
+            padding: 14px 32px; background: var(--accent); color: var(--white);
+            font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500;
+            letter-spacing: 2px; text-transform: uppercase; text-decoration: none;
+            border: 1px solid var(--accent); border-radius: 8px; margin-top: 30px;
+            transition: background 0.3s, color 0.3s;
+        }
+        .resume-btn:hover { background: transparent; color: var(--accent); }
+        .resume-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+        /* ══════════════════════════════
+           PROCESS
+        ══════════════════════════════ */
+        #process { background: rgba(240,237,230,0.015); }
+        .process-heading {
+            font-family: 'Bebas Neue', sans-serif;
+            font-size: clamp(36px, 5.5vw, 76px);
+            line-height: 0.95; max-width: 600px; margin-bottom: 80px;
+        }
+        .process-heading em { font-style: normal; color: var(--accent); }
+        .process-list {
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            gap: 0; border: 1px solid var(--border); border-radius: 16px; overflow: hidden;
+        }
+        .process-step {
+            padding: 44px 32px; border-right: 1px solid var(--border);
+            position: relative; display: flex; flex-direction: column; gap: 20px;
+            transition: background 0.3s;
+        }
+        .process-step:last-child { border-right: none; }
+        .process-step:hover { background: var(--accent-dim); }
+        .process-step-num { font-family: 'Bebas Neue', sans-serif; font-size: 60px; line-height: 1; color: var(--border); }
+        .process-step-title { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 1px; }
+        .process-step-desc { font-size: 13px; line-height: 1.85; color: var(--gray); }
+        .process-step-icon { color: var(--accent); width: 28px; height: 28px; }
+        .process-step-icon svg { width: 100%; height: 100%; }
+
+        /* ══════════════════════════════
+           SKILLS
+        ══════════════════════════════ */
+        .skills-layout { display: grid; grid-template-columns: 280px 1fr; gap: 80px; align-items: start; }
+        .skills-intro { position: sticky; top: 120px; }
+        .skills-heading { font-family: 'Bebas Neue', sans-serif; font-size: clamp(34px, 4vw, 56px); line-height: 0.95; margin-bottom: 20px; }
+        .skills-heading em { font-style: normal; color: var(--accent); }
+        .skills-sub { font-size: 13px; color: var(--gray); line-height: 1.9; }
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; }
+        .skill-card {
+            border: 1px solid var(--border); padding: 24px 18px;
+            display: flex; flex-direction: column; gap: 12px;
+            position: relative; overflow: hidden;
+            transition: border-color 0.3s, background 0.3s;
+            cursor: default; border-radius: 10px;
+        }
+        .skill-card::before { content: ''; position: absolute; inset: 0; background: var(--accent-dim); opacity: 0; transition: opacity 0.3s; }
+        .skill-card:hover { border-color: var(--accent); }
+        .skill-card:hover::before { opacity: 1; }
+        .skill-icon { width: 28px; height: 28px; color: var(--accent); flex-shrink: 0; position: relative; z-index: 1; }
+        .skill-icon svg { width: 100%; height: 100%; display: block; }
+        .skill-name { font-size: 12px; font-weight: 500; letter-spacing: 0.3px; position: relative; z-index: 1; }
+        .skill-level { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); position: relative; z-index: 1; }
+
+        /* ══════════════════════════════
+           PROJECTS
+        ══════════════════════════════ */
+        .projects-list { display: flex; flex-direction: column; }
+        .project-row {
+            display: grid; grid-template-columns: 70px 200px 1fr 1fr auto;
+            align-items: center; gap: 40px; padding: 36px 0;
+            border-top: 1px solid var(--border);
+            transition: padding-left 0.3s, background 0.3s; position: relative;
+            text-decoration: none; color: inherit;
+        }
+        .project-row:last-child { border-bottom: 1px solid var(--border); }
+        .project-row:hover { padding-left: 16px; background: rgba(92,30,255,0.03); }
+        .project-thumb-wrap {
+            width: 100%; aspect-ratio: 16/10; border-radius: 10px; overflow: hidden;
+            border: 1px solid var(--border); background: var(--accent-dim);
+        }
+        .project-thumb {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.4s ease;
+        }
+        .project-row:hover .project-thumb { transform: scale(1.03); }
+        .project-num { font-family: 'Bebas Neue', sans-serif; font-size: 12px; letter-spacing: 2px; color: var(--accent); }
+        .project-info { display: flex; flex-direction: column; gap: 8px; }
+        .project-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(22px, 2.8vw, 40px); letter-spacing: 0.5px; line-height: 1; }
+        .project-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+        .project-tag { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); border: 1px solid var(--border); padding: 4px 10px; border-radius: 5px; }
+        .project-desc { font-size: 13px; line-height: 1.8; color: var(--gray); max-width: 320px; }
+        .project-year { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 2px; color: var(--gray); text-align: right; }
+        .project-arrow { font-size: 20px; color: var(--accent); opacity: 0; transition: opacity 0.3s, transform 0.3s; flex-shrink: 0; }
+        .project-row:hover .project-arrow { opacity: 1; transform: translateX(5px); }
+
+        /* ══════════════════════════════
+           DESIGN WORK
+        ══════════════════════════════ */
+        #design { background: rgba(240,237,230,0.015); }
+        .design-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+        .design-card {
+            display: block; text-decoration: none; color: inherit;
+            border: 1px solid var(--border); border-radius: 12px;
+            overflow: hidden; transition: border-color 0.3s, background 0.3s;
+        }
+        .design-card:hover { border-color: var(--accent); background: var(--accent-dim); }
+        .design-card-img-wrap {
+            aspect-ratio: 4/3; overflow: hidden; background: var(--accent-dim);
+        }
+        .design-card-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+        .design-card:hover .design-card-img { transform: scale(1.05); }
+        .design-card-caption { padding: 20px 20px 24px; }
+        .design-card-title { font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.5px; margin-bottom: 6px; }
+        .design-card-meta { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--gray); }
+
+        /* ══════════════════════════════
+           CONNECT
+        ══════════════════════════════ */
+        .connect-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+        .connect-heading { font-family: 'Bebas Neue', sans-serif; font-size: clamp(44px, 6vw, 80px); line-height: 1; }
+        .connect-heading em { font-style: normal; color: var(--accent); }
+        .connect-sub { font-size: 15px; color: var(--gray); line-height: 1.8; margin-top: 20px; }
+        .contact-block { display: flex; flex-direction: column; gap: 32px; }
+        .contact-item { display: flex; flex-direction: column; gap: 4px; border-left: 2px solid var(--accent); padding-left: 20px; }
+        .contact-label { font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: var(--gray); }
+        .contact-value { font-size: 17px; font-weight: 500; color: var(--white); word-break: break-word; }
+        .social-links { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+        .social-link {
+            display: flex; align-items: center; gap: 8px;
+            padding: 11px 18px;
+            border: 1px solid var(--border);
+            font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase;
+            color: var(--gray); text-decoration: none;
+            transition: border-color 0.3s, color 0.3s, background 0.3s;
+            border-radius: 8px;
+        }
+        .social-link svg { flex-shrink: 0; }
+        .social-link:hover { border-color: var(--accent); color: var(--white); background: var(--accent-dim); }
+
+        /* ══════════════════════════════
+           FOOTER
+        ══════════════════════════════ */
+        footer {
+            border-top: 1px solid var(--border); padding: 30px 60px;
+            display: flex; justify-content: space-between; align-items: center;
+            flex-wrap: wrap; gap: 12px;
+        }
+        .footer-copy { font-size: 12px; color: var(--gray); letter-spacing: 1px; }
+        .footer-brand { font-family: 'Bebas Neue', sans-serif; font-size: 14px; letter-spacing: 4px; color: var(--border); }
+
+        /* ══════════════════════════════
+           ANIMATIONS
+        ══════════════════════════════ */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* ══════════════════════════════
+           RESPONSIVE — 1200px
+        ══════════════════════════════ */
+        @media (max-width: 1200px) {
+            nav { padding: 20px 40px; }
+            #home, section, footer { padding-left: 40px; padding-right: 40px; }
+            .process-list { grid-template-columns: 1fr 1fr; }
+            .process-step {
+                border-right: none;
+                border-bottom: 1px solid var(--border);
+            }
+            .process-step:nth-child(odd) { border-right: 1px solid var(--border); }
+            .process-step:nth-last-child(-n+2):nth-child(odd),
+            .process-step:last-child { border-bottom: none; }
+            .process-step:nth-last-child(1) { border-right: none; }
+        }
+
+        /* ══════════════════════════════
+           RESPONSIVE — 900px
+        ══════════════════════════════ */
+        @media (max-width: 900px) {
+            .skills-layout { grid-template-columns: 1fr; gap: 40px; }
+            .skills-intro { position: static; }
+            .project-row { grid-template-columns: 54px 1fr auto; gap: 20px; }
+            .project-thumb-wrap { display: none; }
+            .project-desc, .project-year { display: none; }
+            .connect-grid { grid-template-columns: 1fr; gap: 48px; }
+            .about-grid { grid-template-columns: 1fr; gap: 44px; }
+            .design-grid { grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        }
+
+        /* ══════════════════════════════
+           RESPONSIVE — 768px (MOBILE)
+        ══════════════════════════════ */
+        @media (max-width: 768px) {
+            /* Nav */
+            nav { padding: 18px 20px; }
+            .hamburger { display: flex; }
+
+            .nav-links {
+                position: fixed; inset: 0;
+                background: rgba(6,6,6,0.97); backdrop-filter: blur(20px);
+                flex-direction: column; justify-content: center; align-items: center; gap: 44px;
+                transform: translateX(100%);
+                transition: transform 0.4s cubic-bezier(0.76, 0, 0.24, 1);
+                z-index: 1050;
+            }
+            .nav-links.open { transform: translateX(0); }
+            .nav-links a {
+                font-size: 14px; letter-spacing: 4px;
+                color: var(--gray);
+            }
+            .nav-links a:hover, .nav-links a:active { color: var(--white); }
+
+            /* Hero */
+            #home {
+                padding: 110px 20px 60px;
+                justify-content: flex-end;
+                min-height: 100svh;
+            }
+            .hero-line { display: none; }
+            .hero-tag { font-size: 10px; letter-spacing: 2px; margin-bottom: 20px; }
+            .hero-heading {
+                font-size: clamp(58px, 16vw, 90px);
+                margin-bottom: 28px;
+                line-height: 0.88;
+            }
+            .hero-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            .hero-desc { font-size: 14px; max-width: 100%; }
+            .hero-scroll { display: none; }
+            .hero-ticker { margin-top: 40px; }
+            .ticker-item { font-size: 11px; letter-spacing: 3px; padding: 0 24px; }
+
+            /* Sections */
+            section { padding: 70px 20px; }
+            .section-label { font-size: 10px; margin-bottom: 40px; }
+
+            /* About */
+            .about-grid { grid-template-columns: 1fr; gap: 36px; }
+            .about-heading { font-size: clamp(36px, 10vw, 56px); }
+            .about-text { font-size: 14px; }
+            .startup-badge { font-size: 12px; padding: 10px 16px; }
+            .resume-btn {
+                padding: 13px 24px; font-size: 11px;
+                width: 100%; justify-content: center; margin-top: 24px;
+            }
+
+            /* Process */
+            .process-heading { font-size: clamp(32px, 9vw, 52px); margin-bottom: 48px; }
+            .process-list {
+                grid-template-columns: 1fr;
+                border-radius: 12px;
+            }
+            .process-step {
+                padding: 32px 24px;
+                border-right: none !important;
+                border-bottom: 1px solid var(--border) !important;
+                gap: 14px;
+            }
+            .process-step:last-child { border-bottom: none !important; }
+            .process-step-num { font-size: 44px; }
+            .process-step-title { font-size: 20px; }
+            .process-step-desc { font-size: 13px; }
+
+            /* Skills */
+            .skills-layout { grid-template-columns: 1fr; gap: 32px; }
+            .skills-intro { position: static; }
+            .skills-heading { font-size: clamp(30px, 9vw, 48px); }
+            .skills-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+            .skill-card { padding: 18px 14px; gap: 10px; }
+            .skill-name { font-size: 11px; }
+
+            /* Projects */
+            .project-row {
+                grid-template-columns: 40px 1fr 28px;
+                gap: 12px;
+                padding: 24px 0;
+            }
+            .project-thumb-wrap { display: none; }
+            .project-row:hover { padding-left: 8px; }
+            .project-desc, .project-year { display: none; }
+            .project-name { font-size: clamp(18px, 5.5vw, 28px); }
+            .project-tag { font-size: 8px; padding: 3px 8px; }
+            .project-arrow { opacity: 1; font-size: 18px; }
+
+            /* Design */
+            .design-grid { grid-template-columns: 1fr; gap: 16px; }
+            .design-card-caption { padding: 16px 16px 20px; }
+            .design-card-title { font-size: 18px; }
+
+            /* Connect */
+            .connect-grid { grid-template-columns: 1fr; gap: 40px; }
+            .connect-heading { font-size: clamp(40px, 12vw, 64px); }
+            .connect-sub { font-size: 14px; }
+            .contact-value { font-size: 14px; }
+            .social-links { gap: 6px; }
+            .social-link { padding: 10px 14px; font-size: 10px; }
+
+            /* Footer */
+            footer {
+                padding: 24px 20px;
+                flex-direction: column; align-items: flex-start; gap: 8px;
+            }
+        }
+
+        /* ══════════════════════════════
+           RESPONSIVE — 420px (Small phones)
+        ══════════════════════════════ */
+        @media (max-width: 420px) {
+            #home { padding: 100px 16px 50px; }
+            section { padding: 60px 16px; }
+            nav { padding: 16px; }
+            footer { padding: 20px 16px; }
+
+            .hero-heading { font-size: clamp(52px, 17vw, 72px); }
+            .hero-tag { font-size: 9px; }
+
+            .skills-grid { grid-template-columns: repeat(2, 1fr); }
+            .project-row { grid-template-columns: 36px 1fr 24px; gap: 10px; }
+            .project-name { font-size: clamp(16px, 5.5vw, 22px); }
+            .design-grid { gap: 12px; }
+
+            .contact-value { font-size: 13px; }
+            .social-links { flex-direction: row; }
+            .social-link span { display: none; }  /* icon-only on tiny screens if needed */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="cursor" id="cursor"></div>
+    <div class="cursor-ring" id="cursor-ring"></div>
+
+    <!-- ═══ NAV ═══ -->
+    <nav id="navbar">
+        <a href="#home" class="nav-logo">AKSHAT SHAH<span>.</span></a>
+        <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
+        <div class="nav-links" id="nav-links">
+            <a href="#about"   onclick="closeMenu()">About</a>
+            <a href="#skills"  onclick="closeMenu()">Skills</a>
+            <a href="#projects" onclick="closeMenu()">Projects</a>
+            <a href="#design"   onclick="closeMenu()">Design</a>
+            <a href="#connect" onclick="closeMenu()">Contact</a>
+        </div>
+    </nav>
+
+    <!-- ═══ HERO ═══ -->
+    <section id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-line"></div>
+        <div class="hero-tag">Available for freelance &amp; collaboration</div>
+        <h1 class="hero-heading">
+            WEB<br><em>DEVELOPER</em><br>&amp; GRAPHIC DESIGNER
+        </h1>
+        <div class="hero-bottom">
+            <p class="hero-desc">Crafting visually stunning, user-friendly digital experiences. Co-founder at <strong style="color:var(--white)">Devaura Digital</strong>.</p>
+            <div class="hero-scroll">
+                <div class="scroll-line"></div>
+                Scroll to explore
+            </div>
+        </div>
+
+        <div class="hero-ticker">
+            <div class="ticker-track">
+                <span class="ticker-item">WEB DEVELOPMENT <span>✦</span></span>
+                <span class="ticker-item">UI / UX DESIGN <span>✦</span></span>
+                <span class="ticker-item">GRAPHIC DESIGN <span>✦</span></span>
+                <span class="ticker-item">BRANDING &amp; IDENTITY <span>✦</span></span>
+                <span class="ticker-item">REACT &amp; JAVASCRIPT <span>✦</span></span>
+                <span class="ticker-item">MACHINE LEARNING <span>✦</span></span>
+                <span class="ticker-item">DEVAURA DIGITAL <span>✦</span></span>
+                <span class="ticker-item">WEB DEVELOPMENT <span>✦</span></span>
+                <span class="ticker-item">UI / UX DESIGN <span>✦</span></span>
+                <span class="ticker-item">GRAPHIC DESIGN <span>✦</span></span>
+                <span class="ticker-item">BRANDING &amp; IDENTITY <span>✦</span></span>
+                <span class="ticker-item">REACT &amp; JAVASCRIPT <span>✦</span></span>
+                <span class="ticker-item">MACHINE LEARNING <span>✦</span></span>
+                <span class="ticker-item">DEVAURA DIGITAL <span>✦</span></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ ABOUT ═══ -->
+    <section id="about">
+        <div class="section-label">About Me</div>
+        <div class="about-grid">
+            <div class="about-heading reveal">
+                BUILDING THE<br><em>FUTURE</em><br>ONE PIXEL<br>AT A TIME.
+            </div>
+            <div class="reveal" style="transition-delay:0.15s">
+                <p class="about-text">I'm a <strong>Web Developer</strong> dedicated to crafting visually stunning, user-friendly, and fully responsive web interfaces. I turn creative concepts into clean, functional, and scalable digital experiences.</p>
+                <p class="about-text">My partner and I co-founded a startup where we deliver end-to-end digital solutions — from web development and UI/UX to branding and graphic design.</p>
+                <div class="startup-badge">
+                    <span class="startup-dot"></span>
+                    Co-Founder — Devaura Digital
+                </div>
+                <br>
+                <a href="#" class="resume-btn" target="_blank" rel="noopener noreferrer">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 15V3m0 12l-4-4m4 4l4-4M2 17l.621 2.485A2 2 0 004.561 21h14.878a2 2 0 001.94-1.515L22 17"/></svg>
+                    Download Résumé
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ PROCESS ═══ -->
+    <section id="process">
+        <div class="section-label">My Process</div>
+        <div class="process-heading reveal">HOW I <em>TURN IDEAS</em><br>INTO REALITY.</div>
+        <div class="process-list">
+            <div class="process-step reveal">
+                <div class="process-step-num">01</div>
+                <div class="process-step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                </div>
+                <div class="process-step-title">DISCOVER</div>
+                <div class="process-step-desc">Deep-dive into your goals, audience, and competition. Understanding the why before touching a single pixel or line of code.</div>
+            </div>
+            <div class="process-step reveal" style="transition-delay:0.1s">
+                <div class="process-step-num">02</div>
+                <div class="process-step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+                </div>
+                <div class="process-step-title">STRATEGISE</div>
+                <div class="process-step-desc">Define information architecture, user flows, and content strategy. Wireframes and low-fi sketches that map the experience before visual design begins.</div>
+            </div>
+            <div class="process-step reveal" style="transition-delay:0.2s">
+                <div class="process-step-num">03</div>
+                <div class="process-step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+                </div>
+                <div class="process-step-title">DESIGN</div>
+                <div class="process-step-desc">High-fidelity UI in Figma with motion specs, design tokens, and a complete style guide. Iterative review loops until every detail is exactly right.</div>
+            </div>
+            <div class="process-step reveal" style="transition-delay:0.3s">
+                <div class="process-step-num">04</div>
+                <div class="process-step-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </div>
+                <div class="process-step-title">BUILD &amp; LAUNCH</div>
+                <div class="process-step-desc">Pixel-perfect implementation, performance optimisation, cross-browser testing, and a smooth handoff — or direct deployment. Ready for the world.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SKILLS ═══ -->
+    <section id="skills">
+        <div class="section-label">Skills &amp; Expertise</div>
+        <div class="skills-layout">
+            <div class="skills-intro reveal">
+                <div class="skills-heading">MY TECH <em>STACK.</em></div>
+                <p class="skills-sub">A curated set of tools and technologies I use to design, build, and ship outstanding digital products from end to end.</p>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-card reveal" style="transition-delay:0.00s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l2 20 8 2 8-2 2-20H6z"/><path d="M11 11h10l-.6 6-4.4 1.2L11.6 17l-.3-3H15"/></svg></div>
+                    <div class="skill-name">HTML5</div><div class="skill-level">Expert</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.04s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4l2 20 8 2 8-2 2-20H6z"/><path d="M11 11h10l-.6 6-4.4 1.2L11.6 17l-.6-6H15"/><path d="M12 17h8l-.8 4-3.2 1-3.2-1-.8-4"/></svg></div>
+                    <div class="skill-name">CSS3</div><div class="skill-level">Expert</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.08s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="24" height="24" rx="5"/><path d="M12 22c1 1.5 2.5 2 4 2 2.5 0 4-1.5 4-4 0-3-3-4-5-5-2-1-3-2.5-3-5 0-2.5 2-4 5-4 2 0 4 1 5 3"/><path d="M18 10v8"/></svg></div>
+                    <div class="skill-name">JavaScript</div><div class="skill-level">Advanced</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.12s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="16" cy="16" rx="13" ry="4.5"/><ellipse cx="16" cy="16" rx="13" ry="4.5" transform="rotate(60 16 16)"/><ellipse cx="16" cy="16" rx="13" ry="4.5" transform="rotate(120 16 16)"/><circle cx="16" cy="16" r="3" fill="currentColor"/></svg></div>
+                    <div class="skill-name">React JS</div><div class="skill-level">Advanced</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.16s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 6.5c-3 0-5 2.5-5 5.5v3h7v2H8.5c-3 0-5 2.5-5 5.5 0 3 2 5.5 5 5.5h3v-4c0-3 2.5-5.5 5.5-5.5h3c3 0 5.5-2.5 5.5-5.5v-4c0-3-2.5-5.5-5.5-5.5z"/><path d="M21.5 25.5c3 0 5-2.5 5-5.5v-3h-7v-2h7c3 0 5-2.5 5-5.5 0-3-2-5.5-5-5.5h-3v4c0 3-2.5 5.5-5.5 5.5h-3c-3 0-5.5 2.5-5.5 5.5v4c0 3 2.5 5.5 5.5 5.5z"/><circle cx="12.5" cy="10" r="1.3" fill="currentColor"/><circle cx="19.5" cy="22" r="1.3" fill="currentColor"/></svg></div>
+                    <div class="skill-name">Python</div><div class="skill-level">Proficient</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.20s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="7" r="3"/><circle cx="7" cy="25" r="3"/><circle cx="25" cy="25" r="3"/><circle cx="16" cy="17" r="3"/><line x1="16" y1="10" x2="16" y2="14"/><line x1="13" y1="20" x2="9" y2="23.5"/><line x1="19" y1="20" x2="23" y2="23.5"/><line x1="9" y1="25" x2="23" y2="25"/></svg></div>
+                    <div class="skill-name">Machine Learning</div><div class="skill-level">Intermediate</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.24s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5h7a5 5 0 010 10h-7z"/><path d="M12 15h5a5 5 0 010 10h-5z"/><path d="M12 25a5 5 0 105 0v-10h-5z"/></svg></div>
+                    <div class="skill-name">Figma</div><div class="skill-level">Expert</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.28s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="24" height="20" rx="3"/><line x1="4" y1="11" x2="28" y2="11"/><circle cx="8" cy="8" r="1.5" fill="currentColor"/><circle cx="13" cy="8" r="1.5" fill="currentColor"/><rect x="15" y="15" width="12" height="4" rx="2"/><rect x="15" y="21" width="9" height="4" rx="2"/></svg></div>
+                    <div class="skill-name">UI/UX Design</div><div class="skill-level">Expert</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.32s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28V14l8-10 8 10v14"/><rect x="12" y="20" width="8" height="8"/><path d="M13 14h6M16 10v8"/></svg></div>
+                    <div class="skill-name">Branding</div><div class="skill-level">Advanced</div>
+                </div>
+                <div class="skill-card reveal" style="transition-delay:0.40s">
+                    <div class="skill-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l6-6 4 4 6-8 8 10"/><rect x="4" y="4" width="24" height="24" rx="2"/></svg></div>
+                    <div class="skill-name">Data Visualisation</div><div class="skill-level">Proficient</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ PROJECTS ═══ -->
+    <!-- Replace placeholder image URLs (picsum.photos) with your own: e.g. images/projects/01-task-manager.jpg -->
+    <section id="projects">
+        <div class="section-label">Selected Work</div>
+        <div class="projects-list">
+            <a href="https://akshat01725.github.io/task_manager/" target="_blank" rel="noopener noreferrer" class="project-row reveal">
+                <span class="project-num">01</span>
+                <div class="project-thumb-wrap">
+                    <img class="project-thumb" src="project1.png" alt="Task Manager App screenshot" loading="lazy">
+                </div>
+                <div class="project-info">
+                    <div class="project-name">Task Manager App</div>
+                    <div class="project-tags"><span class="project-tag">React</span><span class="project-tag">UI/UX</span><span class="project-tag">JavaScript</span></div>
+                </div>
+                <div class="project-desc">A clean, responsive to-do and task management web app with intuitive UX, built in React with smooth state management and persistent storage.</div>
+                <span class="project-year">2024</span>
+                <span class="project-arrow">→</span>
+            </a>
+            <a href="#" class="project-row reveal" style="transition-delay:0.06s">
+                <span class="project-num">02</span>
+                <div class="project-thumb-wrap">
+                    <img class="project-thumb" src="https://picsum.photos/seed/devaura/400/250" alt="Devaura Digital website" loading="lazy">
+                </div>
+                <div class="project-info">
+                    <div class="project-name">Devaura Digital — Studio Site</div>
+                    <div class="project-tags"><span class="project-tag">Branding</span><span class="project-tag">Web Dev</span><span class="project-tag">UI/UX</span></div>
+                </div>
+                <div class="project-desc">Full brand identity and website for our digital studio — including logo system, design language, and a performance-optimised landing page.</div>
+                <span class="project-year">2024</span>
+                <span class="project-arrow">→</span>
+            </a>
+            <a href="#" class="project-row reveal" style="transition-delay:0.12s">
+                <span class="project-num">03</span>
+                <div class="project-thumb-wrap">
+                    <img class="project-thumb" src="https://picsum.photos/seed/mlpredictor/400/250" alt="ML Price Predictor dashboard" loading="lazy">
+                </div>
+                <div class="project-info">
+                    <div class="project-name">ML Price Predictor</div>
+                    <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">Machine Learning</span><span class="project-tag">Data Viz</span></div>
+                </div>
+                <div class="project-desc">A supervised ML model with an interactive dashboard for real-time price predictions, complete with data visualisation and model accuracy metrics.</div>
+                <span class="project-year">2024</span>
+                <span class="project-arrow">→</span>
+            </a>
+            <a href="#" class="project-row reveal" style="transition-delay:0.18s">
+                <span class="project-num">04</span>
+                <div class="project-thumb-wrap">
+                    <img class="project-thumb" src="https://picsum.photos/seed/brandidentity/400/250" alt="Brand identity project" loading="lazy">
+                </div>
+                <div class="project-info">
+                    <div class="project-name">Brand Identity — Startup Client</div>
+                    <div class="project-tags"><span class="project-tag">Figma</span><span class="project-tag">Branding</span><span class="project-tag">Graphic Design</span></div>
+                </div>
+                <div class="project-desc">Complete visual identity for an early-stage startup: logo, colour palette, typography system, business stationery, and a 20-page brand guide.</div>
+                <span class="project-year">2023</span>
+                <span class="project-arrow">→</span>
+            </a>
+            <a href="#" class="project-row reveal" style="transition-delay:0.24s">
+                <span class="project-num">05</span>
+                <div class="project-thumb-wrap">
+                    <img class="project-thumb" src="https://picsum.photos/seed/ecommerce-ui/400/250" alt="E-Commerce design system" loading="lazy">
+                </div>
+                <div class="project-info">
+                    <div class="project-name">E-Commerce UI Design System</div>
+                    <div class="project-tags"><span class="project-tag">React</span><span class="project-tag">UI/UX</span><span class="project-tag">Design System</span></div>
+                </div>
+                <div class="project-desc">A comprehensive design system and component library for an e-commerce platform — 60+ components with dark/light variants, accessibility baked in.</div>
+                <span class="project-year">2024</span>
+                <span class="project-arrow">→</span>
+            </a>
+            <a href="#" class="project-row reveal" style="transition-delay:0.30s">
+                <span class="project-num">06</span>
+                <div class="project-thumb-wrap">
+                    <img class="project-thumb" src="https://picsum.photos/seed/portfolio-ai/400/250" alt="AI Portfolio Generator" loading="lazy">
+                </div>
+                <div class="project-info">
+                    <div class="project-name">AI-Powered Portfolio Generator</div>
+                    <div class="project-tags"><span class="project-tag">Python</span><span class="project-tag">React</span><span class="project-tag">AI Integration</span></div>
+                </div>
+                <div class="project-desc">A web tool that auto-generates personalised portfolio sites using AI-driven content suggestions, paired with a drag-and-drop visual editor.</div>
+                <span class="project-year">2025</span>
+                <span class="project-arrow">→</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ═══ DESIGN WORK ═══ -->
+    <!-- Replace placeholder image URLs with your own design work (logos, branding, social graphics, etc.) -->
+    <section id="design">
+        <div class="section-label">Design Work</div>
+        <div class="design-grid">
+            <a href="#" class="design-card reveal">
+                <div class="design-card-img-wrap">
+                    <img class="design-card-img" src="https://picsum.photos/seed/logo1/600/450" alt="Logo design — Client project" loading="lazy">
+                </div>
+                <div class="design-card-caption">
+                    <div class="design-card-title">Logo &amp; Brand Mark</div>
+                    <div class="design-card-meta">Branding · Identity</div>
+                </div>
+            </a>
+            <a href="#" class="design-card reveal" style="transition-delay:0.05s">
+                <div class="design-card-img-wrap">
+                    <img class="design-card-img" src="https://picsum.photos/seed/brandguide/600/450" alt="Brand guidelines" loading="lazy">
+                </div>
+                <div class="design-card-caption">
+                    <div class="design-card-title">Brand Guidelines</div>
+                    <div class="design-card-meta">Typography · Colour · Assets</div>
+                </div>
+            </a>
+            <a href="#" class="design-card reveal" style="transition-delay:0.1s">
+                <div class="design-card-img-wrap">
+                    <img class="design-card-img" src="https://picsum.photos/seed/social1/600/450" alt="Social media graphics" loading="lazy">
+                </div>
+                <div class="design-card-caption">
+                    <div class="design-card-title">Social &amp; Campaign Graphics</div>
+                    <div class="design-card-meta">Graphic Design</div>
+                </div>
+            </a>
+            <a href="#" class="design-card reveal" style="transition-delay:0.15s">
+                <div class="design-card-img-wrap">
+                    <img class="design-card-img" src="https://picsum.photos/seed/poster1/600/450" alt="Poster design" loading="lazy">
+                </div>
+                <div class="design-card-caption">
+                    <div class="design-card-title">Poster &amp; Print</div>
+                    <div class="design-card-meta">Print Design</div>
+                </div>
+            </a>
+            <a href="#" class="design-card reveal" style="transition-delay:0.2s">
+                <div class="design-card-img-wrap">
+                    <img class="design-card-img" src="https://picsum.photos/seed/stationery/600/450" alt="Business stationery" loading="lazy">
+                </div>
+                <div class="design-card-caption">
+                    <div class="design-card-title">Business Stationery</div>
+                    <div class="design-card-meta">Branding · Collateral</div>
+                </div>
+            </a>
+            <a href="#" class="design-card reveal" style="transition-delay:0.25s">
+                <div class="design-card-img-wrap">
+                    <img class="design-card-img" src="https://picsum.photos/seed/ui-mockup/600/450" alt="UI mockup" loading="lazy">
+                </div>
+                <div class="design-card-caption">
+                    <div class="design-card-title">UI &amp; Interface Design</div>
+                    <div class="design-card-meta">Figma · UI/UX</div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <!-- ═══ CONNECT ═══ -->
+    <section id="connect">
+        <div class="section-label">Get In Touch</div>
+        <div class="connect-grid">
+            <div class="reveal">
+                <div class="connect-heading">LET'S<br><em>WORK</em><br>TOGETHER.</div>
+                <p class="connect-sub">Open to freelance projects, collaborations, and full-time opportunities. Let's build something great.</p>
+            </div>
+            <div class="contact-block reveal" style="transition-delay:0.15s">
+                <div class="contact-item">
+                    <span class="contact-label">Email</span>
+                    <span class="contact-value">akshat.y.shah1725@gmail.com</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-label">Phone</span>
+                    <span class="contact-value">+91 90546 47189</span>
+                </div>
+                <div class="contact-item">
+                    <span class="contact-label">Based In</span>
+                    <span class="contact-value">India</span>
+                </div>
+                <div class="social-links">
+                    <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="social-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 00-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0020 4.77 5.07 5.07 0 0019.91 1S18.73.65 16 2.48a13.38 13.38 0 00-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 005 4.77a5.44 5.44 0 00-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 009 18.13V22"/>
+                        </svg>
+                        GitHub
+                    </a>
+                    <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="2" y="2" width="20" height="20" rx="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" stroke="none"/>
+                        </svg>
+                        Instagram
+                    </a>
+                    <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer" class="social-link">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6z"/>
+                            <rect x="2" y="9" width="4" height="12"/>
+                            <circle cx="4" cy="4" r="2"/>
+                        </svg>
+                        LinkedIn
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer>
+        <span class="footer-copy">© 2025 Akshat Shah. All rights reserved.</span>
+        <span class="footer-brand">DEVAURA DIGITAL</span>
+    </footer>
+
+    <script>
+        /* ── Custom cursor (desktop only) ── */
+        const cursor = document.getElementById('cursor');
+        const ring   = document.getElementById('cursor-ring');
+        let mx = 0, my = 0, rx = 0, ry = 0;
+        if (window.matchMedia('(pointer: fine)').matches) {
+            document.addEventListener('mousemove', e => {
+                mx = e.clientX; my = e.clientY;
+                cursor.style.left = mx - 4 + 'px';
+                cursor.style.top  = my - 4 + 'px';
+            });
+            (function animateRing() {
+                rx += (mx - rx - 16) * 0.12;
+                ry += (my - ry - 16) * 0.12;
+                ring.style.left = rx + 'px';
+                ring.style.top  = ry + 'px';
+                requestAnimationFrame(animateRing);
+            })();
+            document.querySelectorAll('a, button, .skill-card, .project-row').forEach(el => {
+                el.addEventListener('mouseenter', () => {
+                    cursor.style.transform = 'scale(2.5)';
+                    ring.style.width = ring.style.height = '50px';
+                });
+                el.addEventListener('mouseleave', () => {
+                    cursor.style.transform = 'scale(1)';
+                    ring.style.width = ring.style.height = '32px';
+                });
+            });
+        }
+
+        /* ── Scrolled nav ── */
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 60);
+        }, { passive: true });
+
+        /* ── Hamburger menu ── */
+        const hamburger = document.getElementById('hamburger');
+        const navLinks  = document.getElementById('nav-links');
+
+        hamburger.addEventListener('click', () => {
+            const isOpen = navLinks.classList.toggle('open');
+            hamburger.classList.toggle('open', isOpen);
+            hamburger.setAttribute('aria-expanded', String(isOpen));
+            document.body.style.overflow = isOpen ? 'hidden' : '';
+        });
+
+        function closeMenu() {
+            navLinks.classList.remove('open');
+            hamburger.classList.remove('open');
+            hamburger.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
+        /* Close menu when clicking outside */
+        document.addEventListener('click', e => {
+            if (navLinks.classList.contains('open') && !navbar.contains(e.target)) {
+                closeMenu();
+            }
+        });
+
+        /* Close menu on Escape key */
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeMenu();
+        });
+
+        /* ── Scroll reveal ── */
+        const reveals = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    observer.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.08 });
+        reveals.forEach(el => observer.observe(el));
+    </script>
+</body>
+</html>
